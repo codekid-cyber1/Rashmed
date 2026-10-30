@@ -19,7 +19,7 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
    if(!mediaContext.conditions?.motion)return;
    const surface=canvas.current!,context=surface.getContext('2d',{alpha:false});
    if(!context)return;
-   let disposed=false,target=0,lastPainted=-1,raf=0,activeChapter=0;
+   let disposed=false,target=0,lastPainted=-1,raf=0,activeChapter=-1;
    const mobile=!!mediaContext.conditions.mobile;
    const images=new Map<number,HTMLImageElement>(),loading=new Set<number>(),failed=new Set<number>();
    const width=mobile?640:960,height=mobile?360:540;
@@ -29,6 +29,8 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
     let best=target;
     if(!images.has(best))best=[...images.keys()].reduce((a,b)=>Math.abs(a-target)<Math.abs(b-target)?a:b);
     if(best!==lastPainted){context.drawImage(images.get(best)!,0,0,width,height);lastPainted=best;surface.style.opacity='1';surface.dataset.frame=String(best);}
+    const next=best<125?0:best<330?1:2;
+    if(next!==activeChapter){activeChapter=next;setChapter(next);}
    };
    const schedulePaint=()=>{if(!raf)raf=requestAnimationFrame(paint);};
    const pump=()=>{
@@ -53,8 +55,6 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
    const playhead={frame:0};
    const tween=gsap.to(playhead,{frame:FRAME_COUNT-1,ease:'none',scrollTrigger:{trigger:root.current,start:'top top',end:'bottom bottom',scrub:.45,invalidateOnRefresh:true},onUpdate:()=>{
     target=Math.round(playhead.frame);schedulePaint();pump();
-    const next=target<125?0:target<330?1:2;
-    if(next!==activeChapter){activeChapter=next;setChapter(next);}
     root.current?.style.setProperty('--reveal-progress',String(target/(FRAME_COUNT-1)));
    }});
    pump();

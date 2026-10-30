@@ -4,15 +4,21 @@
 
 - Blender 5.2 completed desktop and mobile WebP renders: 600 frames each at 60 fps.
 - All 1,200 files passed WebP integrity and expected-dimension checks: desktop 960 × 540, mobile 640 × 360.
-- Standard Next.js production build passed after sequence integration. Final interface refinements are being checked again before packaging.
+- Standard Next.js and Sites adapter production builds passed for the redesigned interface, including TypeScript.
 - Actual desktop browser: frame 0 at the start, frame 194 with the reveal chapter, frame 395 with the celebration chapter; reverse scrolling returned to frame 0.
 - Actual phone viewport: 640-pixel sequence selected; no horizontal document overflow.
 - Actual mobile browser: menu opened, Portfolio navigation succeeded, menu closed and page scrolling restored.
 - Actual desktop browser: Menu, Cakes and Services navigation succeeded after leaving the animation.
 - Actual redesigned catalog: adding Smoky Party Jollof updated the selection and NGN 2,500 estimate; switching to Drinks displayed all six drinks with the food selection retained.
-- Source checks: no ESLint errors; existing dynamic CMS image optimization warnings remain.
+- Source checks: no ESLint errors; the final changed public-interface components produced no ESLint errors or warnings.
 - Domain regression checks passed for estimates, catering/cake/combined validation, invalid quantities, blocked dates, draft isolation, publishing, revisions, immutable local snapshots, statuses, WhatsApp formatting and colour contrast.
 - Supabase public read now succeeds with one published content record. Anonymous reads of drafts, inquiries and the administrator allowlist returned no records under RLS.
+
+- Mobile catalog overflow was identified and corrected; catalog and booking document widths fit the phone viewport.
+- The persistent mobile total displayed NGN 2,500 and Review inquiry opened the booking form with that selection retained.
+- Choosing Square in the redesigned cake builder changed the estimate from NGN 25,000 to NGN 28,000.
+- Replaced two sample photographs that returned 404, bundled all nine sample images locally, and verified their files. The cake image loaded successfully from /images/cake.jpg in the browser.
+- Fresh production browser logs were empty of errors and warnings during catalog and booking checks.
 
 ## Earlier CMS browser checks
 
