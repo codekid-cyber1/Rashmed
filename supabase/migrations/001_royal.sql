@@ -1,4 +1,4 @@
--- Royal CMS. Apply once in the Supabase SQL editor as project owner.
+-- Rashmed CMS. Apply once in the Supabase SQL editor as project owner.
 create extension if not exists pgcrypto with schema extensions;
 create table public.admin_users (user_id uuid primary key references auth.users(id) on delete cascade);
 alter table public.admin_users enable row level security;

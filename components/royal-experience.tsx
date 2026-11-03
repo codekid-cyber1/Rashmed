@@ -2,14 +2,14 @@
 import {useEffect,useRef,useState} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
-import {ArrowDown,ArrowUpRight} from 'lucide-react';
+import {ArrowUpRight} from 'lucide-react';
 import {Content,Section} from '@/lib/royal';
 
 const FRAME_COUNT=600;
 const frameURL=(index:number,mobile=false)=>`/royal-sequence/${mobile?'mobile':'desktop'}/frame-${String(index+1).padStart(4,'0')}.webp`;
 
 export default function RoyalExperience({section,navigate}:{section:Section;content:Content;navigate:(page:string)=>void}) {
- const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null);
+ const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),ambient=useRef<HTMLCanvasElement>(null);
  const [chapter,setChapter]=useState(0);
  useEffect(()=>{
   if(!root.current||!canvas.current)return;
@@ -21,14 +21,21 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
    if(!context)return;
    let disposed=false,target=0,lastPainted=-1,raf=0,activeChapter=-1;
    const mobile=!!mediaContext.conditions.mobile;
+   const ambientContext=mobile?ambient.current?.getContext('2d',{alpha:false}):null;
    const images=new Map<number,HTMLImageElement>(),loading=new Set<number>(),failed=new Set<number>();
    const width=mobile?640:960,height=mobile?360:540;
    surface.width=width;surface.height=height;
+   if(ambient.current){ambient.current.width=width;ambient.current.height=height;}
    const paint=()=>{
     raf=0;if(disposed||!images.size)return;
     let best=target;
     if(!images.has(best))best=[...images.keys()].reduce((a,b)=>Math.abs(a-target)<Math.abs(b-target)?a:b);
-    if(best!==lastPainted){context.drawImage(images.get(best)!,0,0,width,height);lastPainted=best;surface.style.opacity='1';surface.dataset.frame=String(best);}
+    if(best!==lastPainted){
+     const image=images.get(best)!;
+     context.drawImage(image,0,0,width,height);
+     if(ambientContext&&ambient.current){ambientContext.drawImage(image,0,0,width,height);ambient.current.style.opacity='1';}
+     lastPainted=best;surface.style.opacity='1';surface.dataset.frame=String(best);
+    }
     const next=best<125?0:best<330?1:2;
     if(next!==activeChapter){activeChapter=next;setChapter(next);}
    };
@@ -58,16 +65,15 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
     root.current?.style.setProperty('--reveal-progress',String(target/(FRAME_COUNT-1)));
    }});
    pump();
-   return()=>{disposed=true;tween.scrollTrigger?.kill();tween.kill();cancelAnimationFrame(raf);images.clear();surface.style.opacity='0';};
+   return()=>{disposed=true;tween.scrollTrigger?.kill();tween.kill();cancelAnimationFrame(raf);images.clear();surface.style.opacity='0';if(ambient.current)ambient.current.style.opacity='0';};
   });
   return()=>media.revert();
  },[]);
- const chapters=[{label:'01 / THE ANTICIPATION',title:section.title,description:section.subtitle,button:section.button||'Plan your event',destination:section.destination||'booking'},{label:'02 / THE REVEAL',title:'An entrance.\nAn experience.',description:'Exceptional food, presented with care. A menu that makes your occasion feel unmistakably yours.',button:'Discover the menu',destination:'menu'},{label:'03 / THE CELEBRATION',title:'Made to savour.\nMade to remember.',description:'Catering, bespoke cakes and thoughtful service. Every detail of your celebration, brought together by Royal.',button:'Create your celebration',destination:'booking'}];
- return <section className="royal-reveal" ref={root} aria-label="Royal catering reveal">
+ const chapters=[{label:'01 / THE ANTICIPATION',title:section.title,description:section.subtitle,button:section.button||'Plan your event',destination:section.destination||'booking'},{label:'02 / THE REVEAL',title:'An entrance.\nAn experience.',description:'Exceptional food, presented with care. A menu that makes your occasion feel unmistakably yours.',button:'Discover the menu',destination:'menu'},{label:'03 / THE CELEBRATION',title:'Made to savour.\nMade to remember.',description:'Catering, bespoke cakes and thoughtful service. Every detail of your celebration, brought together by Rashmed.',button:'Create your celebration',destination:'booking'}];
+ return <section className="royal-reveal" ref={root} aria-label="Rashmed catering reveal">
   <div className="reveal-stage">
-   <div className="reveal-media" aria-hidden="true"><picture><source media="(max-width: 760px)" srcSet={frameURL(0,true)}/><img src={frameURL(0)} alt="" fetchPriority="high"/></picture><canvas ref={canvas}/></div>
+   <div className="reveal-media" aria-hidden="true"><div className="reveal-ambient" style={{backgroundImage:`url(${frameURL(0,true)})`}}><canvas ref={ambient}/></div><picture><source media="(max-width: 760px)" srcSet={frameURL(0,true)}/><img src={frameURL(0)} alt="" fetchPriority="high"/></picture><canvas ref={canvas}/></div>
    <div className="reveal-shade"/>
-   <div className="reveal-kicker"><span>ROYAL / THE ART OF CELEBRATING</span><span>AN OCCASION, BEAUTIFULLY SERVED</span></div>
    <div className="reveal-copy">
     {chapters.map((item,index)=><div key={item.label} className={'reveal-chapter '+(chapter===index?'is-active':'')} aria-hidden={chapter!==index}>
      <span className="eyebrow">{item.label}</span>
@@ -75,8 +81,6 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
      <p>{item.description}</p><button className="button" tabIndex={chapter===index?0:-1} onClick={()=>navigate(item.destination)}>{item.button}<ArrowUpRight size={18}/></button>
     </div>)}
    </div>
-   <div className="reveal-bottom"><span><ArrowDown size={14}/> SCROLL TO REVEAL</span><div className="reveal-progress"><i/></div><button onClick={()=>root.current?.nextElementSibling?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}>Explore Royal <ArrowDown size={14}/></button></div>
-   <span className="reveal-footnote">A cinematic expression of the Royal experience</span>
   </div>
  </section>;
 }

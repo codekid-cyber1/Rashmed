@@ -1,4 +1,4 @@
-# Verification record — Royal
+# Verification record — Rashmed
 
 ## Current animation and redesign checks (30 October 2026)
 
@@ -24,12 +24,12 @@
 
 - Hide Asian cuisine, publish, verify the public filter disappears and dishes remain.
 - Add Mexican cuisine and Citrus Chicken Tacos at NGN 4,200; publish, filter and add to estimate.
-- Rename Vanilla to Royal Vanilla Bean with NGN 1,500 surcharge; verify NGN 26,500 cake estimate.
+- Rename Vanilla to Rashmed Vanilla Bean with NGN 1,500 surcharge; verify NGN 26,500 cake estimate.
 - Change theme, hide the homepage cake feature and edit the hero; verify public draft/publish behaviour in local demonstration mode.
 - Save a catering-only demo inquiry and generate the WhatsApp URL. No WhatsApp message was sent.
 
 ## Remaining launch checks
 
-Live administrator authentication and writes, live inquiry submission, private inspiration upload and protected summary links have not been verified end to end. Public-read checks alone do not establish those capabilities. Real menu photographs, prices, allergens, service areas and policies still need business-owner review. The video is an illustrative cinematic asset, not evidence of a specific dish offered by Royal.
+Live administrator authentication and writes, live inquiry submission, private inspiration upload and protected summary links have not been verified end to end. Public-read checks alone do not establish those capabilities. Real menu photographs, prices, allergens, service areas and policies still need business-owner review. The video is an illustrative cinematic asset, not evidence of a specific dish offered by Rashmed.
 
 The supplied video was recorded at 24 fps. Its 60 fps master uses motion interpolation. Actual browser display performance depends on hardware and connection.

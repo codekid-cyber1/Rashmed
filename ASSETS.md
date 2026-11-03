@@ -1,6 +1,6 @@
 # Illustrative photograph sources
 
-Bundled locally to avoid broken remote links. These are sample stock photographs, not a portfolio of Royal's completed events. The hero uses the owner-supplied video and a separately rendered image sequence.
+Bundled locally to avoid broken remote links. These are sample stock photographs, not a portfolio of Rashmed's completed events. The hero uses the owner-supplied video and a separately rendered image sequence.
 
 | File | Source |
 | --- | --- |

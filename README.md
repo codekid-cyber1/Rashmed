@@ -1,4 +1,4 @@
-# Royal — Catering & Bespoke Cakes
+# Rashmed — Catering & Bespoke Cakes
 
 A Next.js App Router, React, TypeScript and Tailwind CSS application. GSAP and ScrollTrigger drive the floating navigation and the 600-frame cinematic homepage. The supplied video was interpolated from 24 fps to 60 fps and rendered in Blender to desktop and mobile WebP sequences. Includes a Sites-compatible Vinext build configuration alongside standard Next.js scripts.
 
@@ -19,9 +19,9 @@ A Next.js App Router, React, TypeScript and Tailwind CSS application. GSAP and S
 
 ## Important current state
 
-The site has Royal branding and WhatsApp number +234 813 378 0225. Menu items, prices, photography and portfolio entries are illustrative and must be reviewed by the business owner. No fabricated client testimonials are included.
+The site has Rashmed branding and WhatsApp number +234 813 378 0225. Menu items, prices, photography and portfolio entries are illustrative and must be reviewed by the business owner. No fabricated client testimonials are included.
 
-Without Supabase environment variables the app explicitly operates in browser-local demo mode. Demo studio entry is not authentication. Demo edits and inquiries are not shared across devices or delivered to Royal. WhatsApp opens a prepared inquiry for the customer to review and send.
+Without Supabase environment variables the app explicitly operates in browser-local demo mode. Demo studio entry is not authentication. Demo edits and inquiries are not shared across devices or delivered to Rashmed. WhatsApp opens a prepared inquiry for the customer to review and send.
 
 ## Connect Supabase for live operation
 
