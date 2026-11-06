@@ -17,9 +17,9 @@ export default function RoyalMobileHero({section,navigate}:{section:Section;navi
   const next=(index+dishes.length)%dishes.length;
   gallery.current?.scrollTo({left:next*gallery.current.clientWidth,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  };
- return <section className="mobile-home-hero" aria-label="A taste of Rashmed">
+ return <div className="mobile-home-hero" role="region" aria-label="A taste of Rashmed">
   <div className="mobile-hero-gallery" ref={gallery} role="region" aria-label="Food inspiration gallery" aria-roledescription="carousel" tabIndex={0}
-   onScroll={event=>{const el=event.currentTarget;setActive(Math.max(0,Math.min(dishes.length-1,Math.round(el.scrollLeft/el.clientWidth))));}}
+   onScroll={event=>{const el=event.currentTarget;if(el.clientWidth>0)setActive(Math.max(0,Math.min(dishes.length-1,Math.round(el.scrollLeft/el.clientWidth))));}}
    onKeyDown={event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();choose(active+(event.key==='ArrowRight'?1:-1));}}}>
    {dishes.map((dish,index)=><figure className="mobile-hero-slide" key={dish.src} role="group" aria-roledescription="slide" aria-label={`${index+1} of ${dishes.length}: ${dish.name}`}>
     <RoyalImage src={dish.src} alt={dish.alt} width={765} height={1024} loading={index===0?'eager':'lazy'} fetchPriority={index===0?'high':'auto'} draggable={false}/>
@@ -33,5 +33,5 @@ export default function RoyalMobileHero({section,navigate}:{section:Section;navi
    </div>
    <button className="mobile-hero-celebrate" onClick={()=>navigate('booking')}>Create your celebration <ArrowUpRight size={17} strokeWidth={1.5}/></button>
   </div>
- </section>;
+ </div>;
 }
