@@ -4,6 +4,7 @@ import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {ArrowUpRight} from 'lucide-react';
 import {Content,Section} from '@/lib/royal';
+import RoyalMobileHero from './royal-mobile-hero';
 
 const FRAME_COUNT=600;
 const frameURL=(index:number,mobile=false)=>`/royal-sequence/${mobile?'portrait':'desktop'}/frame-${String(index+1).padStart(4,'0')}.webp`;
@@ -15,11 +16,10 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
   if(!root.current||!canvas.current)return;
   gsap.registerPlugin(ScrollTrigger);
   const media=gsap.matchMedia();
-  media.add({motion:'(prefers-reduced-motion: no-preference)',portrait:'(max-width: 760px) and (max-aspect-ratio: 3/4)'},mediaContext=>{
-   if(!mediaContext.conditions?.motion)return;
+  media.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)',()=>{
    const element=root.current!,surface=canvas.current!,context=surface.getContext('2d',{alpha:false});
    if(!context)return;
-   const portrait=!!mediaContext.conditions.portrait;
+   const portrait=false;
    surface.width=portrait?576:960;surface.height=portrait?1280:540;
    let disposed=false,target=0,lastPainted=-1,raf=0,activeChapter=-1;
    const limit=portrait?24:36;
@@ -88,9 +88,9 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
   return()=>media.revert();
  },[]);
  const chapters=[{label:'01 / THE ANTICIPATION',title:section.title,description:section.subtitle,button:section.button||'Plan your event',destination:section.destination||'booking'},{label:'02 / THE REVEAL',title:'An entrance.\nAn experience.',description:'Exceptional food, presented with care. A menu that makes your occasion feel unmistakably yours.',button:'Discover the menu',destination:'menu'},{label:'03 / THE CELEBRATION',title:'Made to savour.\nMade to remember.',description:'Catering, bespoke cakes and thoughtful service. Every detail of your celebration, brought together by Rashmed.',button:'Create your celebration',destination:'booking'}];
- return <section className="royal-reveal" ref={root} aria-label="Rashmed catering reveal">
+ return <><RoyalMobileHero section={section} navigate={navigate}/><section className="royal-reveal desktop-home-hero" ref={root} aria-label="Rashmed catering reveal">
   <div className="reveal-stage">
-   <div className="reveal-media" aria-hidden="true"><picture><source media="(max-width: 760px) and (max-aspect-ratio: 3/4)" srcSet={frameURL(0,true)}/><img src={frameURL(0)} alt="" fetchPriority="high"/></picture><canvas ref={canvas}/></div>
+   <div className="reveal-media" aria-hidden="true"><picture><source media="(max-width: 760px)" srcSet="/images/rashmed-nigerian-dining.jpg"/><img src={frameURL(0)} alt="" fetchPriority="high"/></picture><canvas ref={canvas}/></div>
    <div className="reveal-shade"/>
    <div className="reveal-copy">
     {chapters.map((item,index)=><div key={item.label} className={'reveal-chapter '+(chapter===index?'is-active':'')} aria-hidden={chapter!==index}>
@@ -101,5 +101,5 @@ export default function RoyalExperience({section,navigate}:{section:Section;cont
    </div>
    <div className="reveal-scroll-cue"><span>Scroll to reveal</span><i><b/></i></div>
   </div>
- </section>;
+ </section></>;
 }

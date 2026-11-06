@@ -15,3 +15,5 @@ Bundled locally to avoid broken remote links. These are sample stock photographs
 | drinks.jpg | https://images.unsplash.com/photo-1544145945-f90425340c7e |
 
 RoyalImage maps the nine original seed URLs to these bundled files, including replacements for the two remote URLs that returned 404. Vendor-uploaded URLs remain configurable and receive a branded placeholder if they fail to load.
+
+Mobile homepage photos: three owner-supplied food photographs (Nigerian dining, scallops, chocolate entremet), provided November 6, 2026. The mobile design reference is used for layout guidance only and is not embedded in the site.
