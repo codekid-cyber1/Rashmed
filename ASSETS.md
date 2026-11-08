@@ -19,3 +19,5 @@ RoyalImage maps the nine original seed URLs to these bundled files, including re
 Mobile homepage photos: three owner-supplied food photographs (Nigerian dining, scallops, chocolate entremet), provided November 6, 2026. The mobile design reference is used for layout guidance only and is not embedded in the site.
 
 Cake atelier tier previews: generated ivory and gold inspiration photographs for one, two and three tiers, supplied as optimized WebP assets.
+
+Cupcake atelier preview: generated ivory buttercream cupcakes with sugar flowers and gold leaf, supplied as an optimized WebP asset.

@@ -312,6 +312,7 @@ main:focus{outline:none}
 .atelier-price span{font:400 22px/1.2 var(--display,Georgia),serif}
 .atelier-price strong{font:400 clamp(36px,4.6vw,65px)/1.04 var(--display,Georgia),serif;color:var(--accent);letter-spacing:-.04em}
 .atelier-price small{font-size:10px}
+.atelier-price.atelier-quote strong{font-size:clamp(30px,3.6vw,48px)}
 .royal main .atelier-actions .button{flex:1;min-height:52px;font:400 clamp(17px,1.55vw,23px)/1.2 var(--display,Georgia),serif;gap:14px;text-align:center}
 .atelier-unavailable{grid-area:form;border:1px solid var(--line);border-radius:16px;padding:24px}
 .atelier-grid:has(.atelier-unavailable){grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "form"}
