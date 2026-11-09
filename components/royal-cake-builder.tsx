@@ -2,10 +2,9 @@
 
 import {useRef,useState} from 'react';
 import type {Dispatch,SetStateAction} from 'react';
-import {ArrowLeft,ArrowRight,CalendarDays,Check,ImagePlus} from 'lucide-react';
+import {ArrowLeft,ArrowRight,CalendarDays,Check,MessageCircle} from 'lucide-react';
 import {cakeGroups,estimate,minBookingDate,money} from '@/lib/royal';
 import type {Content,Selection} from '@/lib/royal';
-import {upload,isLive} from '@/lib/royal-store';
 import RoyalImage from './royal-image';
 
 export const eventOccasions=['Wedding','Birthday','Anniversary','Corporate event','Private celebration','Just because','Other'];
@@ -14,7 +13,7 @@ const cakeTypes=['Classic celebration','Wedding & multi-tier','Milestone cake','
 const steps=[
  {label:'Foundation',title:'Design your celebration cake',description:'Choose your style and flavour, then request a tailored quote.',groups:['Tiers','Flavour']},
  {label:'Finish',title:'Make every slice yours.',description:'Choose a shape, serving size, filling and frosting.',groups:['Shape','Size','Filling','Frosting']},
- {label:'Details',title:'Add your personal touches.',description:'Share the colours, inscription or inspiration you have in mind. Everything here is optional.',groups:[]},
+ {label:'Details',title:'Add your personal touches.',description:'Share the colours, inscription or celebration notes. If you have an inspiration photo, share it directly on WhatsApp.',groups:[]},
  {label:'Review',title:'Your cake, at a glance.',description:'Review your choices and add the design to your event inquiry.',groups:[]},
 ];
 function tierCount(id:string,name:string){
@@ -32,7 +31,7 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
  const [cake,setCake]=useState<Record<string,string>>(()=>({...Object.fromEntries(cakeGroups.map(group=>[group,content.cakes.find(option=>option.group===group&&option.active)?.id||''])),...selection.cake}));
  const [date,setDate]=useState<string|null>(selection.cake?.date||null);
  const [occasion,setOccasion]=useState(()=>{const value=selection.cake?.occasion||selection.details.occasion||'Wedding';return value==='Corporate'?'Corporate event':eventOccasions.includes(value)?value:'Other';});
- const [error,setError]=useState(''),[uploading,setUploading]=useState(false),[fileName,setFileName]=useState('');
+ const [error,setError]=useState('');
  const heading=useRef<HTMLHeadingElement>(null),introHeading=useRef<HTMLHeadingElement>(null);
  const earliest=minBookingDate(content,true),available=content.settings.cakeAvailable==='true';
  const selectedDate=date??(selection.details.date>=earliest?selection.details.date:earliest);
@@ -45,7 +44,8 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
  const cupcakeQuantity=cake.cupcakeQuantity??'12';
  const groups=cupcakes?current.groups.filter(group=>group==='Flavour'||group==='Frosting'):current.groups;
  const reviewGroups=cupcakes?['Flavour','Frosting']:cakeGroups;
- const flavour=cake.customFlavour?.trim()||choice('Flavour')?.name||'Not chosen';
+ const isCustomFlavour=cake.Flavour==='custom'||(!choice('Flavour')&&!!cake.customFlavour?.trim());
+ const flavour=isCustomFlavour?(cake.customFlavour?.trim()?`${cake.customFlavour.trim()} (Custom)`:'Custom flavour'):(choice('Flavour')?.name||'Not chosen');
  const finalStep=steps.length-1;
  const currency=content.settings.currency;
  let total:number|null=null;
@@ -56,7 +56,7 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
   requestAnimationFrame(()=>(next===0?introHeading.current:heading.current)?.focus());
  };
  const next=()=>{
-  if(!available||uploading)return;
+  if(!available)return;
   if((step===0||step===finalStep)&&(!selectedDate||selectedDate<earliest||content.blockedDates.includes(selectedDate))){
    if(step===finalStep)jump(0);
    setError('Choose an available date on or after '+earliest+'.');return;
@@ -65,10 +65,18 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
    if(step===finalStep)jump(0);
    setError('Enter a cupcake quantity between 1 and 10,000.');return;
   }
-  const missing=(step===finalStep?reviewGroups:groups).find(group=>!choice(group));
+  const missing=(step===finalStep?reviewGroups:groups).find(group=>{
+   if(group==='Flavour')return isCustomFlavour?!cake.customFlavour?.trim():!choice('Flavour');
+   return !choice(group);
+  });
   if(missing){
    if(step===finalStep)jump(steps.findIndex(item=>item.groups.includes(missing)));
-   setError('Choose an available '+missing.toLowerCase()+' to continue.');return;
+   if(missing==='Flavour'&&isCustomFlavour){
+    setError('Please enter your custom flavour.');
+   }else{
+    setError('Choose an available '+missing.toLowerCase()+' to continue.');
+   }
+   return;
   }
   if(step<steps.length-1){setFurthest(previous=>Math.max(previous,step+1));jump(step+1);return;}
   if(cupcakes){
@@ -82,6 +90,7 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
     cake.colours?.trim()&&'Colours: '+cake.colours.trim(),
     cake.inscription?.trim()&&'Inscription: '+cake.inscription.trim(),
     cake.instructions?.trim()&&'Notes: '+cake.instructions.trim(),
+    'Reference photo: (I will send any reference image in this chat)'
    ].filter(Boolean).join('\n');
    window.open('https://wa.me/'+content.settings.whatsapp+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
    return;
@@ -90,12 +99,6 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
   setSelection(previous=>({...previous,cake:{...cake,type:cakeType,occasion,date:selectedDate},details:{...previous.details,date:selectedDate,occasion}}));
   notify('Your cake has been added to your event.');
   go('booking');
- };
- const addInspiration=async(file:File)=>{
-  setUploading(true);setError('');
-  try{update('inspiration',await upload(file,true));setFileName(file.name);}
-  catch(error){setError((error as Error).message);}
-  finally{setUploading(false);}
  };
  return <div className="wrap atelier-booking"><div className="atelier-grid">
   <header className="atelier-intro">
@@ -113,7 +116,7 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
    </aside>
    <form className="atelier-form" onSubmit={event=>{event.preventDefault();next();}}>
     {step>0&&<ol className="atelier-progress" aria-label="Cake design steps">
-     {steps.map((item,index)=><li key={item.label}><button type="button" disabled={index>furthest||uploading} aria-current={step===index?'step':undefined} onClick={()=>jump(index)}><span>{index<step?<Check size={14}/>:String(index+1).padStart(2,'0')}</span>{item.label}</button></li>)}
+     {steps.map((item,index)=><li key={item.label}><button type="button" disabled={index>furthest} aria-current={step===index?'step':undefined} onClick={()=>jump(index)}><span>{index<step?<Check size={14}/>:String(index+1).padStart(2,'0')}</span>{item.label}</button></li>)}
     </ol>}
     <div className="atelier-form-body">
      {step>0&&<><span className="eyebrow">Step {step+1} of {steps.length} · {current.label}</span>
@@ -131,8 +134,15 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
        })}
       </div></fieldset>}
       <fieldset className="atelier-card"><legend><span>04</span> Flavour</legend>
-       <label><span className="sr-only">Cake flavour</span><select value={cake.Flavour||''} onChange={event=>update('Flavour',event.target.value)}><option value="" disabled>Choose a flavour</option>{content.cakes.filter(option=>option.group==='Flavour'&&option.active).map(option=><option key={option.id} value={option.id}>{option.name}</option>)}</select></label>
-       <label><span className="sr-only">Custom flavour (optional)</span><input value={cake.customFlavour||''} maxLength={120} placeholder="Custom flavour (optional)" onChange={event=>update('customFlavour',event.target.value)}/></label>
+       <div style={{display:'flex',gap:'8px',marginBottom:'10px'}}>
+        <button type="button" className={!isCustomFlavour?'button small':'outline small'} style={{flex:1,padding:'8px 10px',fontSize:'11px',textAlign:'center'}} onClick={()=>{const first=content.cakes.find(option=>option.group==='Flavour'&&option.active)?.id||'';setCake(prev=>({...prev,Flavour:first,customFlavour:''}));setError('');}}>Select menu flavour</button>
+        <button type="button" className={isCustomFlavour?'button small':'outline small'} style={{flex:1,padding:'8px 10px',fontSize:'11px',textAlign:'center'}} onClick={()=>{setCake(prev=>({...prev,Flavour:'custom',customFlavour:prev.customFlavour||''}));setError('');}}>Write custom flavour</button>
+       </div>
+       {isCustomFlavour?(
+        <label><span className="sr-only">Custom flavour</span><input value={cake.customFlavour||''} maxLength={120} placeholder="Enter your custom flavour" autoFocus onChange={event=>update('customFlavour',event.target.value)}/></label>
+       ):(
+        <label><span className="sr-only">Cake flavour</span><select value={cake.Flavour||''} onChange={event=>{if(event.target.value==='custom'){setCake(prev=>({...prev,Flavour:'custom',customFlavour:''}));}else{setCake(prev=>({...prev,Flavour:event.target.value,customFlavour:''}));}setError('');}}><option value="" disabled>Choose a flavour</option>{content.cakes.filter(option=>option.group==='Flavour'&&option.active).map(option=><option key={option.id} value={option.id}>{option.name}</option>)}<option value="custom">— Or write your own custom flavour —</option></select></label>
+       )}
       </fieldset>
      </div><p className="atelier-note"><CalendarDays size={16}/> <span>Earliest available date: <strong>{dateLabel(earliest)}</strong>. Availability is confirmed with your quote.</span></p></>}
      {step>0&&groups.map(group=><fieldset className="atelier-options" key={group}>
@@ -147,25 +157,30 @@ export default function RoyalCakeBuilder({content,selection,setSelection,go,noti
       <div className="atelier-fields"><label>Colour palette<input value={cake.colours||''} maxLength={120} placeholder="e.g. Ivory and champagne" onChange={event=>update('colours',event.target.value)}/></label>
       <label>Cake inscription<input value={cake.inscription||''} maxLength={120} placeholder="e.g. Happy birthday, Amara" onChange={event=>update('inscription',event.target.value)}/></label></div>
       <label>Special instructions<textarea value={cake.instructions||''} maxLength={500} onChange={event=>update('instructions',event.target.value)} placeholder="Tell us about your theme or any dietary requirements"/></label>
-      {cupcakes?<p className="atelier-description">You can share an inspiration photo in WhatsApp when you request your quote.</p>:<div className="atelier-upload"><ImagePlus size={22}/><div><label>Inspiration photo<input type="file" disabled={uploading} accept="image/jpeg,image/png,image/webp" onChange={event=>{const file=event.target.files?.[0];if(file)void addInspiration(file);}}/></label><small>{isLive()?'Private JPG, PNG or WebP · up to 5 MB':'JPG, PNG or WebP · up to 1 MB in demo mode'}</small></div></div>}
-      {uploading&&<p role="status">Uploading your inspiration…</p>}
-      {!cupcakes&&cake.inspiration&&<div className="atelier-attached"><span>{fileName||'Inspiration attached'}</span><button type="button" className="underlink" onClick={()=>{update('inspiration','');setFileName('');}}>Remove</button></div>}
+      <div className="atelier-upload" role="note" style={{alignItems:'flex-start'}}>
+       <MessageCircle size={22} style={{color:'var(--accent,#987647)',flexShrink:0,marginTop:'2px'}}/>
+       <div>
+        <strong style={{display:'block',fontSize:'13px',marginBottom:'3px'}}>Have a cake reference or inspiration photo?</strong>
+        <p className="atelier-description" style={{margin:0,fontSize:'12px',lineHeight:1.5}}>
+         You can send your cake reference photo or moodboard directly with us on WhatsApp when requesting your quote.
+        </p>
+       </div>
+      </div>
      </>}
      {step===finalStep&&<dl className="atelier-review">
       <div><dt>Cake type</dt><dd>{cakeType}</dd></div>
       <div><dt>Occasion</dt><dd>{occasion}</dd></div><div><dt>Celebration date</dt><dd>{selectedDate}</dd></div>
       {cupcakes&&<div><dt>Quantity</dt><dd>{cupcakeQuantity}</dd></div>}
-      {reviewGroups.map(group=><div key={group}><dt>{group}</dt><dd>{choice(group)?.name||'Please choose'}</dd></div>)}
-      {cake.customFlavour?.trim()&&<div><dt>Custom flavour request</dt><dd>{cake.customFlavour.trim()}</dd></div>}
+      {reviewGroups.map(group=><div key={group}><dt>{group}</dt><dd>{group==='Flavour'?flavour:(choice(group)?.name||'Please choose')}</dd></div>)}
       {([['colours','Colour palette'],['inscription','Inscription'],['instructions','Special instructions']] as const).map(([key,label])=>cake[key]&&<div key={key}><dt>{label}</dt><dd>{cake[key]}</dd></div>)}
-      {!cupcakes&&cake.inspiration&&<div><dt>Inspiration</dt><dd>Photo attached</dd></div>}
+      <div><dt>Reference photo</dt><dd>Share via WhatsApp</dd></div>
      </dl>}
      {error&&<p className="atelier-error" role="alert">{error}</p>}
     </div>
     <div className="atelier-actions">
-     {cupcakes?<div className="atelier-price atelier-quote" aria-live="polite"><strong>Priced on request</strong><small>Get a tailored quote for your quantity and design.</small></div>:<div className="atelier-price"><span>{step===0?'Estimated base price':'Cake estimate'}</span><strong aria-live="polite">{total===null?'—':money(total,currency)}</strong><small>{total===null?'Complete your choices to see an estimate.':cake.customFlavour?.trim()?'Custom flavours are priced separately in your quote.':'Final pricing is confirmed with your quote.'}</small></div>}
-     {step>0&&<button type="button" className="underlink" disabled={uploading} onClick={()=>jump(step-1)}><ArrowLeft size={15}/> Back</button>}
-     <button type="submit" className="button" disabled={uploading}>{step===finalStep?(cupcakes?'Request quote on WhatsApp':'Add cake to inquiry'):step===0?'Begin your design journey':'Continue'} <ArrowRight size={17}/></button>
+     {cupcakes?<div className="atelier-price atelier-quote" aria-live="polite"><strong>Priced on request</strong><small>Get a tailored quote for your quantity and design.</small></div>:<div className="atelier-price"><span>{step===0?'Estimated base price':'Cake estimate'}</span><strong aria-live="polite">{total===null?'—':money(total,currency)}</strong><small>{total===null?'Complete your choices to see an estimate.':isCustomFlavour?'Custom flavours are priced separately in your quote.':'Final pricing is confirmed with your quote.'}</small></div>}
+     {step>0&&<button type="button" className="underlink" onClick={()=>jump(step-1)}><ArrowLeft size={15}/> Back</button>}
+     <button type="submit" className="button">{step===finalStep?(cupcakes?'Request quote on WhatsApp':'Add cake to inquiry'):step===0?'Begin your design journey':'Continue'} <ArrowRight size={17}/></button>
     </div>
    </form>
   </>:<div className="atelier-unavailable"><h2>Cake inquiries are currently unavailable.</h2><p>You can still explore the catering collection.</p><button type="button" className="button" onClick={()=>go('menu')}>Explore the menu <ArrowRight size={16}/></button></div>}
